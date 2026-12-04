@@ -1,0 +1,1726 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>OAuth Path Finder</title>
+    <style>
+        :root {
+            --bg: #faf9f6;
+            --card: #fff;
+            --tx: #1c1b19;
+            --mu: #6b6860;
+            --bd: #e4e1d8;
+            --ac: #c2410c;
+            --ok: #15803d;
+            --wa: #b45309;
+            --er: #b91c1c;
+            --ag: #1d4ed8;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #171614;
+                --card: #201f1c;
+                --tx: #efece4;
+                --mu: #a09c92;
+                --bd: #34322d;
+                --ac: #fb923c;
+                --ok: #4ade80;
+                --wa: #fbbf24;
+                --er: #f87171;
+                --ag: #60a5fa;
+                color-scheme: dark;
+            }
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 28px 18px 64px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 0 4px;
+            letter-spacing: -.01em;
+        }
+
+        h2 {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--mu);
+            margin: 28px 0 10px;
+        }
+
+        .sub {
+            color: var(--mu);
+            margin: 0 0 20px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Searchable dropdown */
+        .combo-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        input.combo-input {
+            width: 100%;
+            padding: 12px 38px 12px 14px;
+            font: inherit;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--tx);
+        }
+
+        .combo-toggle {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 4px 8px;
+            border: none;
+            background: transparent;
+            color: var(--mu);
+            font-size: 13px;
+        }
+
+        .dd-menu {
+            display: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 40;
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .12);
+            padding: 4px;
+        }
+
+        .dd-menu.open {
+            display: block;
+        }
+
+        .dd-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--tx);
+            font-size: 14px;
+        }
+
+        .dd-item:hover,
+        .dd-item.active {
+            background: rgba(194, 65, 12, .1);
+        }
+
+        .dd-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 99px;
+            border: 1px solid var(--bd);
+            color: var(--mu);
+            white-space: nowrap;
+        }
+
+        .dd-badge.managed {
+            border-color: var(--ok);
+            color: var(--ok);
+        }
+
+        .dd-empty {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--mu);
+        }
+
+        button {
+            font: inherit;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--bd);
+            background: var(--card);
+            color: var(--tx);
+            cursor: pointer;
+        }
+
+        button.p {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--mu);
+            font-weight: 600;
+        }
+
+        .dots {
+            letter-spacing: 3px;
+            color: var(--ac);
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 6px;
+            border: 1px solid currentColor;
+            margin-left: 6px;
+            vertical-align: 1px;
+            white-space: nowrap;
+        }
+
+        .docs {
+            color: var(--ok);
+        }
+
+        .reported {
+            color: var(--wa);
+        }
+
+        .unsure {
+            color: var(--er);
+        }
+
+        .A {
+            color: var(--ag);
+        }
+
+        .H {
+            color: var(--ac);
+        }
+
+        .B {
+            color: var(--ok);
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+
+        ol.st {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ol.st li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bd);
+            margin: 0;
+        }
+
+        .warn {
+            border-left: 4px solid var(--wa);
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin: 14px 0;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .err {
+            color: var(--er);
+        }
+
+        .mu {
+            color: var(--mu);
+            font-size: 14px;
+        }
+
+        .spin {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--bd);
+            border-top-color: var(--ac);
+            border-radius: 50%;
+            animation: s .8s linear infinite;
+            vertical-align: -2px;
+            margin-right: 8px;
+        }
+
+        @keyframes s {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        a {
+            color: var(--ac);
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>OAuth Path Finder</h1>
+        <p class="sub">Before your agent can connect an app, you may need your own OAuth app, and sometimes the
+            provider’s approval. See how hard it is, how long it takes, and who does what.</p>
+        <p id="status" class="mu"></p>
+
+        <form id="f" class="row" onsubmit="return false">
+            <div class="combo-wrap" id="comboWrap">
+                <input id="q" class="combo-input"
+                    placeholder="Pick from 687 apps in the dropdown, or type any app name or website"
+                    autocomplete="off">
+                <button type="button" class="combo-toggle" id="ddToggle" aria-label="Toggle app dropdown">▾</button>
+                <div class="dd-menu" id="ddMenu" role="listbox"></div>
+            </div>
+            <button class="p" id="go">Generate guide</button>
+        </form>
+
+        <div class="row" id="chips" style="margin-top:10px"></div>
+        <div id="out"></div>
+
+        <h2>How to read this</h2>
+        <div class="card mu">
+            Every claim carries a confidence tag: <span class="tag docs">docs</span> from official provider
+            documentation, <span class="tag reported">reported</span> from community or secondhand reports, <span
+                class="tag unsure">unsure</span> could not be pinned down. Steps are tagged <span
+                class="tag A">agent</span> (an agent can do it), <span class="tag H">you</span> (a human must), or <span
+                class="tag B">both</span>. Treat unverified items carefully and confirm against current provider docs
+            before committing to a launch timeline.
+        </div>
+    </main>
+
+    <script>
+        const L = {
+            github: {
+                name: 'GitHub', diff: 1, label: 'Easy',
+                start: 'About 10 minutes', approval: 'None for OAuth Apps', effort: 'Under 1 hour', m: 1,
+                summary: 'Self-serve registration with no provider review queue. The main decisions are OAuth App vs. GitHub App and whether organization owners must approve third-party access.',
+                reqs: [
+                    ['A GitHub account; the app can be owned by a personal account or an organization', 'docs'],
+                    ['A homepage URL and callback URL (localhost is supported for local development)', 'docs'],
+                    ['Organization owners may need to approve third-party OAuth apps before org resources are accessible', 'docs'],
+                    ['GitHub recommends GitHub Apps over OAuth Apps for fine-grained permissions and expiring tokens', 'docs']
+                ],
+                steps: [
+                    ['H', 'Go to Settings → Developer settings → OAuth Apps → New OAuth App.'],
+                    ['B', 'Enter app name, homepage URL, and authorization callback URL.'],
+                    ['H', 'Create the app and generate a client secret; store it in a secret manager immediately.'],
+                    ['A', 'Wire client ID, client secret, and redirect URI into your app config and test the OAuth exchange.'],
+                    ['H', 'If targeting an organization, request third-party access approval from an org owner.']
+                ],
+                blockers: [
+                    ['Organization blocks third-party OAuth apps', 'Ask an org owner to approve the app or enable org approval requests', 'docs'],
+                    ['Need separate dev and prod redirect URLs', 'Create separate OAuth Apps per environment or use a GitHub App', 'docs']
+                ],
+                src: [['Creating an OAuth app', 'https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app']],
+                unc: ['Current token/rate-limit rules for OAuth Apps vs. GitHub Apps were not re-checked live.']
+            },
+            slack: {
+                name: 'Slack', diff: 3, label: 'Medium',
+                start: 'About 30 minutes (dev workspace)', approval: 'None for workspace/custom install; Marketplace review for public directory listing', effort: 'Half a day, plus review wait if listing publicly', m: 1,
+                summary: 'Creating and testing an app in your own workspace takes minutes. Distributing to other workspaces involves distribution checks and workspace admin approval, while Slack App Directory listing adds review time.',
+                reqs: [
+                    ['A Slack workspace where you have permission to create and install apps', 'docs'],
+                    ['HTTPS redirect URLs and explicit bot/user OAuth scopes configured up front', 'docs'],
+                    ['Customer workspace admins may gate app installations depending on workspace settings', 'docs'],
+                    ['Listing in the Slack Marketplace requires passing Slack review and meeting listing requirements', 'docs']
+                ],
+                steps: [
+                    ['H', 'Create a new app at api.slack.com/apps (from scratch or via app manifest).'],
+                    ['A', 'Draft the app manifest with required bot/user scopes and redirect URLs.'],
+                    ['H', 'Install to your development workspace and copy the Client ID and Client Secret.'],
+                    ['A', 'Implement the OAuth v2 authorize and token exchange flow and test with a dev workspace.'],
+                    ['H', 'Configure distribution settings and submit for Marketplace review only if listing publicly.']
+                ],
+                blockers: [
+                    ['Workspace admin approval required', 'Have a user request admin approval during install and share scope rationale', 'docs'],
+                    ['Redirect URL rejected', 'Ensure redirect URLs use HTTPS (except allowed local dev setups) and match exactly', 'docs']
+                ],
+                src: [['Installing apps with OAuth', 'https://api.slack.com/authentication/oauth-v2']],
+                unc: ['Typical Slack Marketplace review duration and any recent API rate-limit tiers for non-listed apps.']
+            },
+            google: {
+                name: 'Google (Gmail, Drive, Calendar)', diff: 5, label: 'Hard',
+                start: 'About 1 hour in testing mode', approval: 'Days to weeks for sensitive scopes; security assessment required for restricted scopes', effort: 'Days to weeks of engineering, compliance, and review work', m: 1,
+                summary: 'Testing mode works quickly for a limited set of test users, but public production access depends heavily on scope sensitivity. Restricted scopes such as Gmail or broad Drive access require independent security assessment.',
+                reqs: [
+                    ['A Google Cloud project with the OAuth consent screen configured', 'docs'],
+                    ['Domain ownership verification and publicly accessible homepage and privacy policy URLs', 'docs'],
+                    ['Sensitive scopes require OAuth app verification, scope justifications, and a demo video', 'docs'],
+                    ['Restricted scopes require an independent security assessment and recurring re-verification', 'docs']
+                ],
+                steps: [
+                    ['A', 'Audit requested scopes and narrow them to the minimum permissions needed by the agent.'],
+                    ['H', 'Create a Google Cloud project, verify your domain, and publish homepage/privacy policy pages.'],
+                    ['A', 'Draft scope justification notes and a step-by-step demo video script showing OAuth + usage.'],
+                    ['H', 'Record the demo video, submit verification in Google Auth Platform, and respond to reviewers.'],
+                    ['H', 'If using restricted scopes, schedule and complete the required security assessment.']
+                ],
+                blockers: [
+                    ['App stuck in unverified / testing state', 'Add test users for pilots, or complete verification and narrow scopes for general release', 'docs'],
+                    ['Reviewer flags over-broad scopes', 'Replace broad scopes with granular alternatives and show exact usage in the demo video', 'docs']
+                ],
+                src: [['Google OAuth 2.0 documentation', 'https://developers.google.com/identity/protocols/oauth2']],
+                unc: ['Current third-party security assessment vendor pricing and exact review turnaround times.']
+            },
+            linkedin: {
+                name: 'LinkedIn', diff: 5, label: 'Hard (partner-gated)',
+                start: 'About 30 minutes for self-serve sign-in/share', approval: 'Weeks or gated partner approval for restricted APIs', effort: 'Low for basic sign-in; high and uncertain for partner APIs', m: 1,
+                summary: 'Basic sign-in and sharing products are straightforward to configure, whereas broader LinkedIn APIs are gated behind partner programs and application review with no guaranteed approval.',
+                reqs: [
+                    ['A LinkedIn Developer app associated with a LinkedIn Company Page', 'docs'],
+                    ['Company Page admin verification of the developer app', 'docs'],
+                    ['Approval for restricted APIs/products beyond basic self-serve sign-in/sharing', 'docs']
+                ],
+                steps: [
+                    ['H', 'Create an app in the LinkedIn Developer Portal and link a Company Page.'],
+                    ['H', 'Have a LinkedIn Page administrator complete app verification.'],
+                    ['A', 'Configure OAuth 2.0 redirect URLs and test the authorization code flow on allowed products.'],
+                    ['B', 'Draft a clear product/use-case justification if applying for restricted API access.'],
+                    ['H', 'Submit restricted API requests and wait for LinkedIn review.']
+                ],
+                blockers: [
+                    ['Missing Page admin verification', 'Coordinate with a LinkedIn Page admin early; unverified apps cannot proceed', 'docs'],
+                    ['Restricted product denied or gated', 'Scope the agent to supported self-serve capabilities or confirm eligibility first', 'reported']
+                ],
+                src: [['LinkedIn Authentication overview', 'https://learn.microsoft.com/en-us/linkedin/shared/authentication/authentication']],
+                unc: ['Current acceptance criteria and turnaround times for specific LinkedIn partner programs.']
+            }
+        };
+
+        // Built-in fallback list so the dropdown still works even if /data/composio_catalog.json isn't served
+        const FALLBACK_CATALOG = [
+            ['GitHub', true], ['Slack', true], ['Gmail', true], ['Google Calendar', true], ['Google Drive', true],
+            ['LinkedIn', true], ['HubSpot', true], ['Notion', true], ['Linear', true], ['Jira', true],
+            ['Salesforce', true], ['Stripe', true], ['Zoom', true], ['Airtable', true], ['Asana', true],
+            ['Shopify', false], ['DocuSign', false], ['Xero', false], ['Databricks', false], ['Snowflake', false],
+            ['Pipedrive', false], ['Plaid', false], ['Ramp', false], ['Razorpay', false], ['Vercel', false]
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const out = $('out');
+        const ddMenu = $('ddMenu');
+        const qInput = $('q');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+        const cf = (c) => (['docs', 'reported', 'unsure'].includes(c) ? c : 'unsure');
+        const W = { A: 'agent', H: 'you', B: 'both' };
+
+        let aiEnabled = false;
+        let curGuide = null;
+        let abortCtrl = null;
+        let catalogItems = [];
+        let activeIdx = -1;
+
+        function setDropdownOptions(items) {
+            catalogItems = items
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name));
+            renderDropdownList(qInput.value);
+        }
+
+        function renderDropdownList(filterText = '') {
+            const needle = String(filterText || '').trim().toLowerCase();
+            const matches = needle
+                ? catalogItems.filter((it) => it.name.toLowerCase().includes(needle))
+                : catalogItems;
+
+            const shown = matches.slice(0, 60);
+            activeIdx = -1;
+
+            if (!shown.length) {
+                ddMenu.innerHTML = `<div class="dd-empty">No catalog match for "${esc(filterText)}". Press Enter or click <b>Generate guide</b> to research it live.</div>`;
+                return;
+            }
+
+            ddMenu.innerHTML = shown.map((it, idx) => `
+    <button type="button" class="dd-item" role="option" data-idx="${idx}" data-name="${esc(it.name)}">
+      <span>${esc(it.name)}</span>
+      <span class="dd-badge ${it.managed ? 'managed' : ''}">${it.managed ? 'Composio-managed' : 'Bring your own'}</span>
+    </button>
+  `).join('');
+
+            if (matches.length > shown.length) {
+                ddMenu.innerHTML += `<div class="dd-empty">Showing top ${shown.length} of ${matches.length} matches — keep typing to narrow down.</div>`;
+            }
+        }
+
+        function openDropdown() {
+            renderDropdownList(qInput.value);
+            ddMenu.classList.add('open');
+        }
+
+        function closeDropdown() {
+            ddMenu.classList.remove('open');
+            activeIdx = -1;
+        }
+
+        async function initCatalogAndHealth() {
+            const fallbackList = FALLBACK_CATALOG.map(([name, managed]) => ({ name, managed }));
+            setDropdownOptions(fallbackList);
+
+            try {
+                const [healthRes, catRes] = await Promise.all([
+                    fetch('/api/health').then((r) => r.ok ? r.json() : Promise.reject(new Error('health'))),
+                    fetch('/data/composio_catalog.json').then((r) => r.ok ? r.json() : Promise.reject(new Error('catalog')))
+                ]);
+
+                aiEnabled = Boolean(healthRes.aiEnabled);
+                const total = healthRes.catalogCounts?.total ?? ((catRes.managed?.length || 0) + (catRes.byo?.length || 0));
+                const managedCount = healthRes.catalogCounts?.managed ?? (catRes.managed?.length || 0);
+                const byoCount = healthRes.catalogCounts?.byo ?? (catRes.byo?.length || 0);
+
+                $('status').textContent = aiEnabled
+                    ? `Live AI generation ready (${healthRes.model}) · Catalog loaded: ${total} toolkits (${managedCount} managed, ${byoCount} BYO).`
+                    : `Catalog loaded (${total} toolkits: ${managedCount} managed, ${byoCount} BYO). Add GEMINI_API_KEY in .env for live generation of unfamiliar apps.`;
+
+                const merged = [
+                    ...(catRes.managed || []).map((x) => ({ name: x.name, managed: true })),
+                    ...(catRes.byo || []).map((x) => ({ name: x.name, managed: false }))
+                ];
+                if (merged.length) setDropdownOptions(merged);
+            } catch (_err) {
+                $('status').textContent = 'Running in standalone mode (start with `npm start` for full 687-app catalog + live Gemini generation).';
+            }
+        }
+
+        function managedBanner(g) {
+            if (g.m === 1) {
+                return '<div class="warn" style="border-left-color:var(--ok)"><b>Composio-managed OAuth available.</b> This app appears in the Composio-managed OAuth list, so you may be able to skip registering your own OAuth app while prototyping unless you need custom branding, quotas, or scopes.</div>';
+            }
+            if (g.m === 0) {
+                return '<div class="warn" style="border-left-color:var(--er)"><b>Not in Composio-managed OAuth list.</b> Based on the directory snapshot, you would likely register and manage your own OAuth app (BYO) for this toolkit.</div>';
+            }
+            return '';
+        }
+
+        function toMarkdown(g) {
+            return [
+                `# ${g.name} OAuth Setup Guide`,
+                '',
+                `**Difficulty:** ${g.label} (${g.diff}/5)`,
+                `**Time to first working app:** ${g.start}`,
+                `**Approval wait:** ${g.approval}`,
+                `**Effort:** ${g.effort}`,
+                '',
+                g.summary || '',
+                '',
+                '## Requirements & Nuances',
+                ...(g.reqs || []).map((r) => `- ${r[0]} [${cf(r[1])}]`),
+                '',
+                '## Steps',
+                ...(g.steps || []).map((s, i) => `${i + 1}. (${W[s[0]] || 'you'}) ${s[1]}`),
+                '',
+                '## Blockers',
+                ...(g.blockers || []).map((b) => `- **${b[0]}**: ${b[1]} [${cf(b[2])}]`),
+                '',
+                '## Sources',
+                ...(g.src || []).map((s) => `- ${s[0]}: ${s[1]}`),
+                '',
+                '## Could Not Verify',
+                ...(g.unc || []).map((u) => `- ${u}`)
+            ].join('\n');
+        }
+
+        function copyText(text, btn) {
+            const done = () => {
+                if (!btn) return;
+                const orig = btn.textContent;
+                btn.textContent = 'Copied';
+                setTimeout(() => { btn.textContent = orig; }, 1200);
+            };
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).then(done, () => done());
+            } else {
+                done();
+            }
+        }
+
+        function downloadMarkdown(filename, content) {
+            const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderGuide(g, isGenerated, slugKey) {
+            curGuide = g;
+            const n = Math.max(1, Math.min(5, Number(g.diff) || 3));
+            const agentSteps = (g.steps || []).filter((s) => s[0] !== 'H');
+            const humanSteps = (g.steps || []).filter((s) => s[0] !== 'A');
+            const listHtml = (arr) => arr.map((s) => `<li>${esc(s[1])}</li>`).join('') || '<li class="mu">None identified</li>';
+            const safeLink = (u) => (/^https?:\/\//i.test(u)
+                ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`
+                : esc(u));
+
+            out.innerHTML = `
+    <h2>${isGenerated ? 'Generated guide' : 'Library guide'}</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:22px;font-weight:700">${esc(g.name)}</div>
+          <span class="dots">${'●'.repeat(n)}${'○'.repeat(5 - n)}</span> <b>${esc(g.label || '')}</b>
+        </div>
+        <div class="row">
+          <button id="cp">${isGenerated ? 'Copy Markdown' : 'Copy link'}</button>
+          <button id="dlmd">Download .md</button>
+        </div>
+      </div>
+      <p style="margin-bottom:0">${esc(g.summary)}</p>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><b>Time to first working app</b>${esc(g.start)}</div>
+      <div class="card stat"><b>Approval wait</b>${esc(g.approval)}</div>
+      <div class="card stat"><b>Effort</b>${esc(g.effort)}</div>
+    </div>
+
+    ${managedBanner(g)}
+    <div class="warn">
+      ${isGenerated
+                    ? 'Generated live via Gemini from model knowledge without live provider sandbox testing. Verify scope rules, approval timelines, and URLs before launch.'
+                    : 'Curated library guide. Not tested against a live provider approval queue; confirm details in the linked documentation.'}
+    </div>
+
+    <h2>Requirements and nuances</h2>
+    <div class="card">
+      <ul>${(g.reqs || []).map((r) => `<li>${esc(r[0])}<span class="tag ${cf(r[1])}">${cf(r[1])}</span></li>`).join('')}</ul>
+    </div>
+
+    <h2>Steps</h2>
+    <div class="card">
+      <ol class="st">${(g.steps || []).map((s) => {
+                        const w = W[s[0]] ? s[0] : 'H';
+                        return `<li><span class="tag ${w}" style="min-width:52px;text-align:center;margin:3px 0 0">${W[w]}</span><span>${esc(s[1])}</span></li>`;
+                    }).join('')}</ol>
+    </div>
+
+    <div class="two" style="margin-top:10px">
+      <div class="card"><b>An agent can</b><ul>${listHtml(agentSteps)}</ul></div>
+      <div class="card"><b>You take over for</b><ul>${listHtml(humanSteps)}</ul></div>
+    </div>
+
+    <h2>If you get blocked</h2>
+    <div class="card">
+      <ul>${(g.blockers || []).map((b) => `<li><b>${esc(b[0])}</b><span class="tag ${cf(b[2])}">${cf(b[2])}</span><br><span class="mu">${esc(b[1])}</span></li>`).join('')}</ul>
+    </div>
+
+    <h2>Sources and open questions</h2>
+    <div class="card">
+      <ul>${(g.src || []).map((s) => `<li>${esc(s[0])}: ${safeLink(s[1])}</li>`).join('') || '<li class="mu">No high-confidence URLs listed.</li>'}</ul>
+      ${(g.unc || []).length ? '<div style="margin-top:10px"><b>Could not verify</b><ul>' + g.unc.map((u) => `<li>${esc(u)}</li>`).join('') + '</ul></div>' : ''}
+    </div>
+  `;
+
+            $('cp').onclick = () => copyText(isGenerated ? toMarkdown(g) : location.href, $('cp'));
+            $('dlmd').onclick = () => {
+                const base = (slugKey || g.name || 'oauth').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                downloadMarkdown(`${base}-oauth-guide.md`, toMarkdown(g));
+            };
+        }
+
+        async function generateLive(query) {
+            if (abortCtrl) abortCtrl.abort();
+            abortCtrl = new AbortController();
+            const btn = $('go');
+            btn.disabled = true;
+            let sec = 0;
+            out.innerHTML = `<p><span class="spin"></span>Researching <b>${esc(query)}</b> …</p>`;
+            const timer = setInterval(() => {
+                sec += 1;
+                out.innerHTML = `<p><span class="spin"></span>Researching <b>${esc(query)}</b> … ${sec}s</p>`;
+            }, 1000);
+
+            try {
+                const res = await fetch('/api/generate-guide', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query }),
+                    signal: abortCtrl.signal
+                });
+                const data = await res.json();
+                if (!res.ok || !data.guide) {
+                    throw new Error(data.error || 'Could not generate a guide.');
+                }
+                history.replaceState(null, '', '#live');
+                renderGuide(data.guide, true, query);
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                out.innerHTML = `<p class="err">Could not generate a guide: ${esc(err.message || 'Unknown error')}</p>`;
+            } finally {
+                clearInterval(timer);
+                btn.disabled = false;
+            }
+        }
+
+        function runQuery(rawQuery) {
+            const q = String(rawQuery || '').trim();
+            if (!q) return;
+            closeDropdown();
+            const matchedKey = Object.keys(L).find((k) => (
+                k !== 'google'
+                    ? q.toLowerCase() === k || q.toLowerCase().includes(k)
+                    : /\b(google|gmail|drive|calendar)\b/i.test(q)
+            ));
+            if (matchedKey) {
+                location.hash = matchedKey;
+            } else {
+                generateLive(q);
+            }
+        }
+
+        qInput.addEventListener('focus', openDropdown);
+        qInput.addEventListener('input', () => {
+            renderDropdownList(qInput.value);
+            ddMenu.classList.add('open');
+        });
+        $('ddToggle').addEventListener('click', () => {
+            if (ddMenu.classList.contains('open')) closeDropdown();
+            else openDropdown();
+        });
+
+        ddMenu.addEventListener('click', (e) => {
+            const item = e.target.closest('.dd-item');
+            if (!item) return;
+            const chosen = item.dataset.name || '';
+            qInput.value = chosen;
+            runQuery(chosen);
+        });
+
+        qInput.addEventListener('keydown', (e) => {
+            const opts = Array.from(ddMenu.querySelectorAll('.dd-item'));
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!ddMenu.classList.contains('open')) openDropdown();
+                if (opts.length) {
+                    activeIdx = (activeIdx + 1) % opts.length;
+                    opts.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                    opts[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (opts.length) {
+                    activeIdx = (activeIdx - 1 + opts.length) % opts.length;
+                    opts.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                    opts[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'Escape') {
+                closeDropdown();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (ddMenu.classList.contains('open') && activeIdx >= 0 && opts[activeIdx]) {
+                    const chosen = opts[activeIdx].dataset.name || qInput.value;
+                    qInput.value = chosen;
+                    runQuery(chosen);
+                } else {
+                    runQuery(qInput.value);
+                }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!$('comboWrap').contains(e.target)) closeDropdown();
+        });
+
+        $('go').onclick = () => runQuery(qInput.value);
+
+        $('chips').innerHTML = '<span class="mu">Sample library:</span>' +
+            Object.entries(L).map(([k, v]) => `<button type="button" class="chip" data-k="${k}">${esc(v.name)}</button>`).join('');
+        $('chips').onclick = (e) => {
+            const k = e.target?.dataset?.k;
+            if (k) location.hash = k;
+        };
+
+        function route() {
+            const k = location.hash.slice(1);
+            if (L[k]) renderGuide(L[k], false, k);
+            else if (!k) renderGuide(L.github, false, 'github');
+        }
+
+        addEventListener('hashchange', route);
+        initCatalogAndHealth().then(route);
+    </script>
+</body>
+
+</html>
+ -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>OAuth Path Finder</title>
+    <style>
+        :root {
+            --bg: #faf9f6;
+            --card: #fff;
+            --tx: #1c1b19;
+            --mu: #6b6860;
+            --bd: #e4e1d8;
+            --ac: #c2410c;
+            --ok: #15803d;
+            --wa: #b45309;
+            --er: #b91c1c;
+            --ag: #1d4ed8;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #171614;
+                --card: #201f1c;
+                --tx: #efece4;
+                --mu: #a09c92;
+                --bd: #34322d;
+                --ac: #fb923c;
+                --ok: #4ade80;
+                --wa: #fbbf24;
+                --er: #f87171;
+                --ag: #60a5fa;
+                color-scheme: dark;
+            }
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 28px 18px 64px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 0 4px;
+            letter-spacing: -.01em;
+        }
+
+        h2 {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--mu);
+            margin: 28px 0 10px;
+        }
+
+        .sub {
+            color: var(--mu);
+            margin: 0 0 20px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Searchable dropdown */
+        .combo-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        input.combo-input {
+            width: 100%;
+            padding: 12px 38px 12px 14px;
+            font: inherit;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--tx);
+        }
+
+        .combo-toggle {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 4px 8px;
+            border: none;
+            background: transparent;
+            color: var(--mu);
+            font-size: 13px;
+        }
+
+        .dd-menu {
+            display: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 40;
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .12);
+            padding: 4px;
+        }
+
+        .dd-menu.open {
+            display: block;
+        }
+
+        .dd-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--tx);
+            font-size: 14px;
+        }
+
+        .dd-item:hover,
+        .dd-item.active {
+            background: rgba(194, 65, 12, .1);
+        }
+
+        .dd-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 99px;
+            border: 1px solid var(--bd);
+            color: var(--mu);
+            white-space: nowrap;
+        }
+
+        .dd-badge.managed {
+            border-color: var(--ok);
+            color: var(--ok);
+        }
+
+        .dd-empty {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--mu);
+        }
+
+        button {
+            font: inherit;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--bd);
+            background: var(--card);
+            color: var(--tx);
+            cursor: pointer;
+        }
+
+        button.p {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--mu);
+            font-weight: 600;
+        }
+
+        .dots {
+            letter-spacing: 3px;
+            color: var(--ac);
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 6px;
+            border: 1px solid currentColor;
+            margin-left: 6px;
+            vertical-align: 1px;
+            white-space: nowrap;
+        }
+
+        .docs {
+            color: var(--ok);
+        }
+
+        .reported {
+            color: var(--wa);
+        }
+
+        .unsure {
+            color: var(--er);
+        }
+
+        .A {
+            color: var(--ag);
+        }
+
+        .H {
+            color: var(--ac);
+        }
+
+        .B {
+            color: var(--ok);
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+
+        ol.st {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ol.st li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bd);
+            margin: 0;
+        }
+
+        .warn {
+            border-left: 4px solid var(--wa);
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin: 14px 0;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .err {
+            color: var(--er);
+        }
+
+        .mu {
+            color: var(--mu);
+            font-size: 14px;
+        }
+
+        .spin {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--bd);
+            border-top-color: var(--ac);
+            border-radius: 50%;
+            animation: s .8s linear infinite;
+            vertical-align: -2px;
+            margin-right: 8px;
+        }
+
+        @keyframes s {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        a {
+            color: var(--ac);
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>OAuth Path Finder</h1>
+        <p class="sub">Before your agent can connect an app, you may need your own OAuth app, and sometimes the
+            provider’s approval. See how hard it is, how long it takes, and who does what.</p>
+        <p id="status" class="mu"></p>
+
+        <form id="f" class="row" onsubmit="return false">
+            <div class="combo-wrap" id="comboWrap">
+                <input id="q" class="combo-input"
+                    placeholder="Pick from 687 apps in the dropdown, or type any app name or website"
+                    autocomplete="off">
+                <button type="button" class="combo-toggle" id="ddToggle" aria-label="Toggle app dropdown">▾</button>
+                <div class="dd-menu" id="ddMenu" role="listbox"></div>
+            </div>
+            <button class="p" id="go">Generate guide</button>
+        </form>
+
+        <!-- 1. Sample library chips + persistent generated cache chips -->
+        <div class="row" id="chips" style="margin-top:10px"></div>
+        <div class="row" id="cachedChips" style="margin-top:8px"></div>
+        <div id="out"></div>
+
+        <h2>How to read this</h2>
+        <div class="card mu">
+            Every claim carries a confidence tag: <span class="tag docs">docs</span> from official provider
+            documentation, <span class="tag reported">reported</span> from community or secondhand reports, <span
+                class="tag unsure">unsure</span> could not be pinned down. Steps are tagged <span
+                class="tag A">agent</span> (an agent can do it), <span class="tag H">you</span> (a human must), or <span
+                class="tag B">both</span>. Treat unverified items carefully and confirm against current provider docs
+            before committing to a launch timeline.
+        </div>
+    </main>
+
+    <script>
+        const L = {
+            github: {
+                name: 'GitHub', diff: 1, label: 'Easy',
+                start: 'About 10 minutes', approval: 'None for OAuth Apps', effort: 'Under 1 hour', m: 1,
+                summary: 'Self-serve registration with no provider review queue. The main decisions are OAuth App vs. GitHub App and whether organization owners must approve third-party access.',
+                reqs: [
+                    ['A GitHub account; the app can be owned by a personal account or an organization', 'docs'],
+                    ['A homepage URL and callback URL (localhost is supported for local development)', 'docs'],
+                    ['Organization owners may need to approve third-party OAuth apps before org resources are accessible', 'docs'],
+                    ['GitHub recommends GitHub Apps over OAuth Apps for fine-grained permissions and expiring tokens', 'docs']
+                ],
+                steps: [
+                    ['H', 'Go to Settings → Developer settings → OAuth Apps → New OAuth App.'],
+                    ['B', 'Enter app name, homepage URL, and authorization callback URL.'],
+                    ['H', 'Create the app and generate a client secret; store it in a secret manager immediately.'],
+                    ['A', 'Wire client ID, client secret, and redirect URI into your app config and test the OAuth exchange.'],
+                    ['H', 'If targeting an organization, request third-party access approval from an org owner.']
+                ],
+                blockers: [
+                    ['Organization blocks third-party OAuth apps', 'Ask an org owner to approve the app or enable org approval requests', 'docs'],
+                    ['Need separate dev and prod redirect URLs', 'Create separate OAuth Apps per environment or use a GitHub App', 'docs']
+                ],
+                src: [['Creating an OAuth app', 'https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app']],
+                unc: ['Current token/rate-limit rules for OAuth Apps vs. GitHub Apps were not re-checked live.']
+            },
+            slack: {
+                name: 'Slack', diff: 3, label: 'Medium',
+                start: 'About 30 minutes (dev workspace)', approval: 'None for workspace/custom install; Marketplace review for public directory listing', effort: 'Half a day, plus review wait if listing publicly', m: 1,
+                summary: 'Creating and testing an app in your own workspace takes minutes. Distributing to other workspaces involves distribution checks and workspace admin approval, while Slack App Directory listing adds review time.',
+                reqs: [
+                    ['A Slack workspace where you have permission to create and install apps', 'docs'],
+                    ['HTTPS redirect URLs and explicit bot/user OAuth scopes configured up front', 'docs'],
+                    ['Customer workspace admins may gate app installations depending on workspace settings', 'docs'],
+                    ['Listing in the Slack Marketplace requires passing Slack review and meeting listing requirements', 'docs']
+                ],
+                steps: [
+                    ['H', 'Create a new app at api.slack.com/apps (from scratch or via app manifest).'],
+                    ['A', 'Draft the app manifest with required bot/user scopes and redirect URLs.'],
+                    ['H', 'Install to your development workspace and copy the Client ID and Client Secret.'],
+                    ['A', 'Implement the OAuth v2 authorize and token exchange flow and test with a dev workspace.'],
+                    ['H', 'Configure distribution settings and submit for Marketplace review only if listing publicly.']
+                ],
+                blockers: [
+                    ['Workspace admin approval required', 'Have a user request admin approval during install and share scope rationale', 'docs'],
+                    ['Redirect URL rejected', 'Ensure redirect URLs use HTTPS (except allowed local dev setups) and match exactly', 'docs']
+                ],
+                src: [['Installing apps with OAuth', 'https://api.slack.com/authentication/oauth-v2']],
+                unc: ['Typical Slack Marketplace review duration and any recent API rate-limit tiers for non-listed apps.']
+            },
+            google: {
+                name: 'Google (Gmail, Drive, Calendar)', diff: 5, label: 'Hard',
+                start: 'About 1 hour in testing mode', approval: 'Days to weeks for sensitive scopes; security assessment required for restricted scopes', effort: 'Days to weeks of engineering, compliance, and review work', m: 1,
+                summary: 'Testing mode works quickly for a limited set of test users, but public production access depends heavily on scope sensitivity. Restricted scopes such as Gmail or broad Drive access require independent security assessment.',
+                reqs: [
+                    ['A Google Cloud project with the OAuth consent screen configured', 'docs'],
+                    ['Domain ownership verification and publicly accessible homepage and privacy policy URLs', 'docs'],
+                    ['Sensitive scopes require OAuth app verification, scope justifications, and a demo video', 'docs'],
+                    ['Restricted scopes require an independent security assessment and recurring re-verification', 'docs']
+                ],
+                steps: [
+                    ['A', 'Audit requested scopes and narrow them to the minimum permissions needed by the agent.'],
+                    ['H', 'Create a Google Cloud project, verify your domain, and publish homepage/privacy policy pages.'],
+                    ['A', 'Draft scope justification notes and a step-by-step demo video script showing OAuth + usage.'],
+                    ['H', 'Record the demo video, submit verification in Google Auth Platform, and respond to reviewers.'],
+                    ['H', 'If using restricted scopes, schedule and complete the required security assessment.']
+                ],
+                blockers: [
+                    ['App stuck in unverified / testing state', 'Add test users for pilots, or complete verification and narrow scopes for general release', 'docs'],
+                    ['Reviewer flags over-broad scopes', 'Replace broad scopes with granular alternatives and show exact usage in the demo video', 'docs']
+                ],
+                src: [['Google OAuth 2.0 documentation', 'https://developers.google.com/identity/protocols/oauth2']],
+                unc: ['Current third-party security assessment vendor pricing and exact review turnaround times.']
+            },
+            linkedin: {
+                name: 'LinkedIn', diff: 5, label: 'Hard (partner-gated)',
+                start: 'About 30 minutes for self-serve sign-in/share', approval: 'Weeks or gated partner approval for restricted APIs', effort: 'Low for basic sign-in; high and uncertain for partner APIs', m: 1,
+                summary: 'Basic sign-in and sharing products are straightforward to configure, whereas broader LinkedIn APIs are gated behind partner programs and application review with no guaranteed approval.',
+                reqs: [
+                    ['A LinkedIn Developer app associated with a LinkedIn Company Page', 'docs'],
+                    ['Company Page admin verification of the developer app', 'docs'],
+                    ['Approval for restricted APIs/products beyond basic self-serve sign-in/sharing', 'docs']
+                ],
+                steps: [
+                    ['H', 'Create an app in the LinkedIn Developer Portal and link a Company Page.'],
+                    ['H', 'Have a LinkedIn Page administrator complete app verification.'],
+                    ['A', 'Configure OAuth 2.0 redirect URLs and test the authorization code flow on allowed products.'],
+                    ['B', 'Draft a clear product/use-case justification if applying for restricted API access.'],
+                    ['H', 'Submit restricted API requests and wait for LinkedIn review.']
+                ],
+                blockers: [
+                    ['Missing Page admin verification', 'Coordinate with a LinkedIn Page admin early; unverified apps cannot proceed', 'docs'],
+                    ['Restricted product denied or gated', 'Scope the agent to supported self-serve capabilities or confirm eligibility first', 'reported']
+                ],
+                src: [['LinkedIn Authentication overview', 'https://learn.microsoft.com/en-us/linkedin/shared/authentication/authentication']],
+                unc: ['Current acceptance criteria and turnaround times for specific LinkedIn partner programs.']
+            }
+        };
+
+        const FALLBACK_CATALOG = [
+            ['GitHub', true], ['Slack', true], ['Gmail', true], ['Google Calendar', true], ['Google Drive', true],
+            ['LinkedIn', true], ['HubSpot', true], ['Notion', true], ['Linear', true], ['Jira', true],
+            ['Salesforce', true], ['Stripe', true], ['Zoom', true], ['Airtable', true], ['Asana', true],
+            ['Shopify', false], ['DocuSign', false], ['Xero', false], ['Databricks', false], ['Snowflake', false],
+            ['Pipedrive', false], ['Plaid', false], ['Ramp', false], ['Razorpay', false], ['Vercel', false]
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const out = $('out');
+        const ddMenu = $('ddMenu');
+        const qInput = $('q');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+        const cf = (c) => (['docs', 'reported', 'unsure'].includes(c) ? c : 'unsure');
+        const W = { A: 'agent', H: 'you', B: 'both' };
+
+        let aiEnabled = false;
+        let curGuide = null;
+        let abortCtrl = null;
+        let catalogItems = [];
+        let activeIdx = -1;
+
+        function setDropdownOptions(items) {
+            catalogItems = items
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name));
+            renderDropdownList(qInput.value);
+        }
+
+        function renderDropdownList(filterText = '') {
+            const needle = String(filterText || '').trim().toLowerCase();
+            const matches = needle
+                ? catalogItems.filter((it) => it.name.toLowerCase().includes(needle))
+                : catalogItems;
+
+            const shown = matches.slice(0, 60);
+            activeIdx = -1;
+
+            if (!shown.length) {
+                ddMenu.innerHTML = `<div class="dd-empty">No catalog match for "${esc(filterText)}". Press Enter or click <b>Generate guide</b> to research it live.</div>`;
+                return;
+            }
+
+            ddMenu.innerHTML = shown.map((it, idx) => `
+     <button type="button" class="dd-item" role="option" data-idx="${idx}" data-name="${esc(it.name)}">
+       <span>${esc(it.name)}</span>
+       <span class="dd-badge ${it.managed ? 'managed' : ''}">${it.managed ? 'Composio-managed' : 'Bring your own'}</span>
+     </button>
+   `).join('');
+
+            if (matches.length > shown.length) {
+                ddMenu.innerHTML += `<div class="dd-empty">Showing top ${shown.length} of ${matches.length} matches — keep typing to narrow down.</div>`;
+            }
+        }
+
+        function openDropdown() {
+            renderDropdownList(qInput.value);
+            ddMenu.classList.add('open');
+        }
+
+        function closeDropdown() {
+            ddMenu.classList.remove('open');
+            activeIdx = -1;
+        }
+
+        // 2. Helper functions for persistent cache chips & per-query cost display
+        async function loadCachedChips() {
+            try {
+                const res = await fetch('/api/cached-guides');
+                if (!res.ok) return;
+                const data = await res.json();
+                const wrap = $('cachedChips');
+                if (!wrap) return;
+                if (!data.guides?.length) {
+                    wrap.innerHTML = '';
+                    return;
+                }
+                const uniqueByName = new Map();
+                for (const item of data.guides) {
+                    const label = item.guide?.name || item.cacheKey;
+                    if (!uniqueByName.has(label.toLowerCase())) {
+                        uniqueByName.set(label.toLowerCase(), label);
+                    }
+                }
+                wrap.innerHTML = '<span class="mu">Cached library:</span>' +
+                    Array.from(uniqueByName.values())
+                        .map((name) => `<button type="button" class="chip" data-cached="${esc(name)}">${esc(name)}</button>`)
+                        .join('');
+            } catch (_e) { }
+        }
+
+        function renderCostMeta(meta) {
+            if (!meta?.costEstimate) return '';
+            const c = meta.costEstimate;
+            const srcBadge = meta.cached
+                ? 'Cached ($0.00)'
+                : `Live · Est. $${Number(c.totalCostUsd || 0).toFixed(5)} (${c.inputTokens} in / ${c.outputTokens} out, ${c.searchQueries} search)`;
+            return `<div class="mu" style="margin-top:6px">${esc(srcBadge)} · ${esc(c.ratesNote || '')}</div>`;
+        }
+
+        async function initCatalogAndHealth() {
+            const fallbackList = FALLBACK_CATALOG.map(([name, managed]) => ({ name, managed }));
+            setDropdownOptions(fallbackList);
+
+            try {
+                const [healthRes, catRes] = await Promise.all([
+                    fetch('/api/health').then((r) => r.ok ? r.json() : Promise.reject(new Error('health'))),
+                    fetch('/data/composio_catalog.json').then((r) => r.ok ? r.json() : Promise.reject(new Error('catalog')))
+                ]);
+
+                aiEnabled = Boolean(healthRes.aiEnabled);
+                const total = healthRes.catalogCounts?.total ?? ((catRes.managed?.length || 0) + (catRes.byo?.length || 0));
+                const managedCount = healthRes.catalogCounts?.managed ?? (catRes.managed?.length || 0);
+                const byoCount = healthRes.catalogCounts?.byo ?? (catRes.byo?.length || 0);
+                const cachedCount = Number(healthRes.cachedCount || 0);
+
+                $('status').textContent = aiEnabled
+                    ? `Live AI generation ready (${healthRes.model}) · Catalog: ${total} toolkits (${managedCount} managed, ${byoCount} BYO) · Cached: ${cachedCount}.`
+                    : `Catalog loaded (${total} toolkits: ${managedCount} managed, ${byoCount} BYO) · Cached: ${cachedCount}. Add GEMINI_API_KEY in .env for live generation.`;
+
+                const merged = [
+                    ...(catRes.managed || []).map((x) => ({ name: x.name, managed: true })),
+                    ...(catRes.byo || []).map((x) => ({ name: x.name, managed: false }))
+                ];
+                if (merged.length) setDropdownOptions(merged);
+                await loadCachedChips();
+            } catch (_err) {
+                $('status').textContent = 'Running in standalone mode (start with `npm start` for full 687-app catalog + live Gemini generation).';
+            }
+        }
+
+        function managedBanner(g) {
+            if (g.m === 1) {
+                return '<div class="warn" style="border-left-color:var(--ok)"><b>Composio-managed OAuth available.</b> This app appears in the Composio-managed OAuth list, so you may be able to skip registering your own OAuth app while prototyping unless you need custom branding, quotas, or scopes.</div>';
+            }
+            if (g.m === 0) {
+                return '<div class="warn" style="border-left-color:var(--er)"><b>Not in Composio-managed OAuth list.</b> Based on the directory snapshot, you would likely register and manage your own OAuth app (BYO) for this toolkit.</div>';
+            }
+            return '';
+        }
+
+        function toMarkdown(g) {
+            return [
+                `# ${g.name} OAuth Setup Guide`,
+                '',
+                `**Difficulty:** ${g.label} (${g.diff}/5)`,
+                `**Time to first working app:** ${g.start}`,
+                `**Approval wait:** ${g.approval}`,
+                `**Effort:** ${g.effort}`,
+                '',
+                g.summary || '',
+                '',
+                '## Requirements & Nuances',
+                ...(g.reqs || []).map((r) => `- ${r[0]} [${cf(r[1])}]`),
+                '',
+                '## Steps',
+                ...(g.steps || []).map((s, i) => `${i + 1}. (${W[s[0]] || 'you'}) ${s[1]}`),
+                '',
+                '## Blockers',
+                ...(g.blockers || []).map((b) => `- **${b[0]}**: ${b[1]} [${cf(b[2])}]`),
+                '',
+                '## Sources',
+                ...(g.src || []).map((s) => `- ${s[0]}: ${s[1]}`),
+                '',
+                '## Could Not Verify',
+                ...(g.unc || []).map((u) => `- ${u}`)
+            ].join('\n');
+        }
+
+        function copyText(text, btn) {
+            const done = () => {
+                if (!btn) return;
+                const orig = btn.textContent;
+                btn.textContent = 'Copied';
+                setTimeout(() => { btn.textContent = orig; }, 1200);
+            };
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).then(done, () => done());
+            } else {
+                done();
+            }
+        }
+
+        function downloadMarkdown(filename, content) {
+            const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        // 3. Pass `meta` into renderGuide to render cost & cache info + Refresh live button
+        function renderGuide(g, isGenerated, slugKey, meta = null) {
+            curGuide = g;
+            const n = Math.max(1, Math.min(5, Number(g.diff) || 3));
+            const agentSteps = (g.steps || []).filter((s) => s[0] !== 'H');
+            const humanSteps = (g.steps || []).filter((s) => s[0] !== 'A');
+            const listHtml = (arr) => arr.map((s) => `<li>${esc(s[1])}</li>`).join('') || '<li class="mu">None identified</li>';
+            const safeLink = (u) => (/^https?:\/\//i.test(u)
+                ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`
+                : esc(u));
+
+            out.innerHTML = `
+     <h2>${isGenerated ? 'Generated guide' : 'Library guide'}</h2>
+     <div class="card">
+       <div class="row" style="justify-content:space-between;align-items:flex-start">
+         <div>
+           <div style="font-size:22px;font-weight:700">${esc(g.name)}</div>
+           <span class="dots">${'●'.repeat(n)}${'○'.repeat(5 - n)}</span> <b>${esc(g.label || '')}</b>
+         </div>
+         <div class="row">
+           ${isGenerated ? '<button id="ref">Refresh live</button>' : ''}
+           <button id="cp">${isGenerated ? 'Copy Markdown' : 'Copy link'}</button>
+           <button id="dlmd">Download .md</button>
+         </div>
+       </div>
+       <p style="margin-bottom:0">${esc(g.summary)}</p>
+       ${isGenerated ? renderCostMeta(meta) : ''}
+     </div>
+ 
+     <div class="stats">
+       <div class="card stat"><b>Time to first working app</b>${esc(g.start)}</div>
+       <div class="card stat"><b>Approval wait</b>${esc(g.approval)}</div>
+       <div class="card stat"><b>Effort</b>${esc(g.effort)}</div>
+     </div>
+ 
+     ${managedBanner(g)}
+     <div class="warn">
+       ${isGenerated
+                    ? (meta?.webSearchUsed
+                        ? 'Generated with Gemini + Google Search grounding. Verify scope rules, approval timelines, and URLs before launch.'
+                        : 'Generated live via Gemini without live search grounding. Verify scope rules, approval timelines, and URLs before launch.')
+                    : 'Curated library guide. Not tested against a live provider approval queue; confirm details in the linked documentation.'}
+     </div>
+ 
+     <h2>Requirements and nuances</h2>
+     <div class="card">
+       <ul>${(g.reqs || []).map((r) => `<li>${esc(r[0])}<span class="tag ${cf(r[1])}">${cf(r[1])}</span></li>`).join('')}</ul>
+     </div>
+ 
+     <h2>Steps</h2>
+     <div class="card">
+       <ol class="st">${(g.steps || []).map((s) => {
+                        const w = W[s[0]] ? s[0] : 'H';
+                        return `<li><span class="tag ${w}" style="min-width:52px;text-align:center;margin:3px 0 0">${W[w]}</span><span>${esc(s[1])}</span></li>`;
+                    }).join('')}</ol>
+     </div>
+ 
+     <div class="two" style="margin-top:10px">
+       <div class="card"><b>An agent can</b><ul>${listHtml(agentSteps)}</ul></div>
+       <div class="card"><b>You take over for</b><ul>${listHtml(humanSteps)}</ul></div>
+     </div>
+ 
+     <h2>If you get blocked</h2>
+     <div class="card">
+       <ul>${(g.blockers || []).map((b) => `<li><b>${esc(b[0])}</b><span class="tag ${cf(b[2])}">${cf(b[2])}</span><br><span class="mu">${esc(b[1])}</span></li>`).join('')}</ul>
+     </div>
+ 
+     <h2>Sources and open questions</h2>
+     <div class="card">
+       <ul>${(g.src || []).map((s) => `<li>${esc(s[0])}: ${safeLink(s[1])}</li>`).join('') || '<li class="mu">No high-confidence URLs listed.</li>'}</ul>
+       ${(g.unc || []).length ? '<div style="margin-top:10px"><b>Could not verify</b><ul>' + g.unc.map((u) => `<li>${esc(u)}</li>`).join('') + '</ul></div>' : ''}
+     </div>
+   `;
+
+            if ($('ref')) {
+                $('ref').onclick = () => generateLive(slugKey || g.name, true);
+            }
+            $('cp').onclick = () => copyText(isGenerated ? toMarkdown(g) : location.href, $('cp'));
+            $('dlmd').onclick = () => {
+                const base = (slugKey || g.name || 'oauth').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                downloadMarkdown(`${base}-oauth-guide.md`, toMarkdown(g));
+            };
+        }
+
+        async function generateLive(query, forceRefresh = false) {
+            if (abortCtrl) abortCtrl.abort();
+            abortCtrl = new AbortController();
+            const btn = $('go');
+            btn.disabled = true;
+            let sec = 0;
+            out.innerHTML = `<p><span class="spin"></span>Researching <b>${esc(query)}</b> …</p>`;
+            const timer = setInterval(() => {
+                sec += 1;
+                out.innerHTML = `<p><span class="spin"></span>Researching <b>${esc(query)}</b> … ${sec}s</p>`;
+            }, 1000);
+
+            try {
+                const res = await fetch('/api/generate-guide', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, forceRefresh }),
+                    signal: abortCtrl.signal
+                });
+                const data = await res.json();
+                if (!res.ok || !data.guide) {
+                    throw new Error(data.error || 'Could not generate a guide.');
+                }
+                history.replaceState(null, '', '#live');
+                renderGuide(data.guide, true, query, data.meta || null);
+                await loadCachedChips();
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                out.innerHTML = `<p class="err">Could not generate a guide: ${esc(err.message || 'Unknown error')}</p>`;
+            } finally {
+                clearInterval(timer);
+                btn.disabled = false;
+            }
+        }
+
+        function runQuery(rawQuery) {
+            const q = String(rawQuery || '').trim();
+            if (!q) return;
+            closeDropdown();
+            const matchedKey = Object.keys(L).find((k) => (
+                k !== 'google'
+                    ? q.toLowerCase() === k || q.toLowerCase().includes(k)
+                    : /\b(google|gmail|drive|calendar)\b/i.test(q)
+            ));
+            if (matchedKey) {
+                location.hash = matchedKey;
+            } else {
+                generateLive(q);
+            }
+        }
+
+        qInput.addEventListener('focus', openDropdown);
+        qInput.addEventListener('input', () => {
+            renderDropdownList(qInput.value);
+            ddMenu.classList.add('open');
+        });
+        $('ddToggle').addEventListener('click', () => {
+            if (ddMenu.classList.contains('open')) closeDropdown();
+            else openDropdown();
+        });
+
+        ddMenu.addEventListener('click', (e) => {
+            const item = e.target.closest('.dd-item');
+            if (!item) return;
+            const chosen = item.dataset.name || '';
+            qInput.value = chosen;
+            runQuery(chosen);
+        });
+
+        qInput.addEventListener('keydown', (e) => {
+            const opts = Array.from(ddMenu.querySelectorAll('.dd-item'));
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!ddMenu.classList.contains('open')) openDropdown();
+                if (opts.length) {
+                    activeIdx = (activeIdx + 1) % opts.length;
+                    opts.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                    opts[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (opts.length) {
+                    activeIdx = (activeIdx - 1 + opts.length) % opts.length;
+                    opts.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                    opts[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
+            } else if (e.key === 'Escape') {
+                closeDropdown();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (ddMenu.classList.contains('open') && activeIdx >= 0 && opts[activeIdx]) {
+                    const chosen = opts[activeIdx].dataset.name || qInput.value;
+                    qInput.value = chosen;
+                    runQuery(chosen);
+                } else {
+                    runQuery(qInput.value);
+                }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!$('comboWrap').contains(e.target)) closeDropdown();
+        });
+
+        $('go').onclick = () => runQuery(qInput.value);
+
+        $('chips').innerHTML = '<span class="mu">Sample library:</span>' +
+            Object.entries(L).map(([k, v]) => `<button type="button" class="chip" data-k="${k}">${esc(v.name)}</button>`).join('');
+        $('chips').onclick = (e) => {
+            const k = e.target?.dataset?.k;
+            if (k) location.hash = k;
+        };
+
+        // 4. Click handler for newly cached apps
+        $('cachedChips').onclick = (e) => {
+            const name = e.target?.dataset?.cached;
+            if (name) {
+                qInput.value = name;
+                generateLive(name);
+            }
+        };
+
+        function route() {
+            const k = location.hash.slice(1);
+            if (L[k]) renderGuide(L[k], false, k);
+            else if (!k) renderGuide(L.github, false, 'github');
+        }
+
+        addEventListener('hashchange', route);
+        initCatalogAndHealth().then(route);
+    </script>
+</body>
+
+</html>
